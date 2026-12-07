@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste do Supabase</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:16px;max-width:720px}
+pre{background:#f2f4f7;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
+button{font:inherit;padding:10px 14px;margin:6px 6px 6px 0}
+input{font:inherit;padding:10px;width:100%;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>Teste do Supabase</h1>
+<p>Mostra o que o Supabase responde a cada etapa do login.</p>
+<label for="em">E-mail para o teste</label>
+<input id="em" type="email" value="igrejaemsv@gmail.com">
+<button id="a">Rodar testes 1 a 3</button>
+<button id="b">4: enviar código de verdade</button>
+<pre id="out">Toque em "Rodar testes 1 a 3".</pre>
+<script src="config.js"></script>
+<script>
+const out=document.getElementById('out');
+const U=(window.SUPABASE_URL||'').trim(),K=(window.SUPABASE_KEY||'').trim();
+const log=t=>{out.textContent+=t+'\n'};
+const email=()=>document.getElementById('em').value.trim().toLowerCase();
+async function chamada(nome,metodo,caminho,corpo){
+  try{
+    const r=await fetch(U+caminho,{method:metodo,headers:{apikey:K,'Content-Type':'application/json'},body:corpo?JSON.stringify(corpo):undefined});
+    const t=await r.text();
+    log(nome+' -> '+r.status+' '+t.slice(0,300));
+  }catch(e){log(nome+' -> ERRO DE REDE: '+e.message)}
+}
+document.getElementById('a').onclick=async()=>{
+  out.textContent='';
+  log('URL configurada: '+JSON.stringify(U));
+  log('Chave: '+(K?K.slice(0,15)+'... ('+K.length+' caracteres)':'VAZIA'));
+  await chamada('1 auth/health','GET','/auth/v1/health');
+  await chamada('2 rest (lista da API)','GET','/rest/v1/');
+  await chamada('3 funcao email_cadastrado','POST','/rest/v1/rpc/email_cadastrado',{p_email:email()});
+  log('Fim. Copie tudo isto e mande na conversa.');
+};
+document.getElementById('b').onclick=async()=>{
+  out.textContent='';
+  await chamada('4 enviar codigo','POST','/auth/v1/otp',{email:email()});
+  log('Fim.');
+};
+</script>
+</body>
+</html>
