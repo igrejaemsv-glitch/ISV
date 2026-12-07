@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escala da Igreja</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a41"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Escala iSV">
+<style>
+:root{--ink:#1b2a41;--mut:#5d6b82;--bg:#eef2f6;--line:#d5dce6;--pri:#0b6e8a;--ok:#2e7d32;--wait:#b7791f;--no:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Avenir Next','Segoe UI',system-ui,sans-serif;padding-bottom:130px}
+header{background:var(--ink);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.2rem}
+header p{margin:2px 0 0;font-size:.85rem;color:#b9c6da}
+main{max-width:720px;margin:0 auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:13px 4px;font:inherit;font-size:.85rem;color:var(--mut);cursor:pointer}
+nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7cc4d8;outline-offset:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.pad{padding:12px 14px}
+.ev summary{display:flex;gap:12px;padding:12px;cursor:pointer;list-style:none}
+.ev summary::-webkit-details-marker{display:none}
+.dia{background:var(--ink);color:#fff;border-radius:8px;width:56px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.dia b{font-size:1.5rem;line-height:1}
+.dia span{font-size:.8rem;color:#b9c6da}
+.inf{display:flex;flex-direction:column;min-width:0}
+.inf small,.mut{color:var(--mut);font-size:.88rem}
+.corpo{padding:0 14px 14px;border-top:1px solid var(--line)}
+.corpo h3{font-size:.95rem;margin:14px 0 6px}
+.fn{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.fn span:first-child{color:var(--mut)}
+.st{font-size:.8rem;font-weight:600;margin-left:8px}
+.st.confirmado{color:var(--ok)}.st.pendente{color:var(--wait)}.st.recusado{color:var(--no)}
+.corpo ol{margin:0;padding-left:20px}
+.corpo li{padding:4px 0}
+.acoes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.ok{color:var(--ok);border-color:var(--ok)}
+.btn.ok.sel{background:var(--ok);color:#fff}
+.btn.d.sel{background:var(--no);border-color:var(--no);color:#fff}
+.fn .btn.d{border-color:var(--no)}
+.btn.sel svg{stroke-width:3}
+.btn.d{color:var(--no)}
+.btn:disabled{opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#e3edf3;color:#0a4a5e;border-radius:99px;padding:3px 10px;font-size:.85rem}
+.op{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin:0 !important;color:var(--ink) !important;font-size:.92rem !important}
+.fab{position:fixed;right:14px;bottom:72px;background:var(--pri);color:#fff;border:0;border-radius:99px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;z-index:6;box-shadow:0 4px 14px rgba(11,110,138,.35)}
+.fab[hidden]{display:none}
+.vazio{text-align:center;padding:40px 16px;color:var(--mut)}
+.vazio strong{color:var(--ink)}
+.pas>summary{cursor:pointer;color:var(--mut);padding:8px 2px}
+.pas .card{opacity:.75}
+label{display:block;font-size:.85rem;color:var(--mut);margin:12px 0 4px}
+input:not([type=checkbox]),select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:90vh;color:var(--ink)}
+dialog::backdrop{background:rgba(27,42,65,.5)}
+dialog form{display:flex;flex-direction:column;max-height:90vh}
+.dh{padding:14px 16px;border-bottom:1px solid var(--line);font-size:1.05rem}
+.db{padding:4px 16px 16px;overflow:auto}
+.df{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo.m{grid-template-columns:1fr auto;margin-top:8px}
+.lin{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px}
+.lin.r{grid-template-columns:1fr auto auto auto;align-items:center}
+.x{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;color:var(--mut)}
+a{color:var(--pri)}
+header{padding-top:calc(16px + env(safe-area-inset-top))}
+pre.cifra{font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow:auto;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre;margin:0}
+body:not(.adm) .fab,body:not(.adm) [onclick*="fEvento("],body:not(.adm) [onclick*="fMusica("],body:not(.adm) [onclick*="fMembro("],body:not(.adm) [onclick*="del("],body:not(.adm) [onclick*="avisar("],body:not(.adm) [onclick*="presenca("],body:not(.adm) [onclick*="importar("],body:not(.adm) [onclick*="exportar("]{display:none !important}
+#proj{position:fixed;inset:0;background:#000;color:#fff;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(6vmin + env(safe-area-inset-top)) calc(6vmin + env(safe-area-inset-right)) calc(6vmin + env(safe-area-inset-bottom)) calc(6vmin + env(safe-area-inset-left));height:100vh;height:100dvh;cursor:pointer}
+#pt{white-space:pre-wrap;font-weight:600;line-height:1.3}
+#proj h1{font-size:9vmin;margin:0}#proj p{font-size:4vmin;color:#9fb0c7;margin:1vmin 0 0}
+#pc{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;opacity:.9}
+#pc .btn{min-width:52px;min-height:52px;background:#1b2a41;color:#fff;border-color:#3b4b66;font-size:1.05rem}
+#pn{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));color:#8a99b0;font-size:.95rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn svg{width:20px;height:20px;flex:none}
+nav button{display:flex;justify-content:center;align-items:center;padding:14px 4px}
+nav svg{width:26px;height:26px}
+.fab{width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center}
+.fab svg{width:28px;height:28px}
+</style>
+</head>
+<body>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h1>Escala da Igreja</h1><p>Eventos, músicas e equipe</p></div><button class="btn" id="inst" hidden style="padding:6px 12px;margin-left:auto" aria-label="Instalar app" title="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button><button class="btn" onclick="sair()" style="padding:6px 12px" aria-label="Sair" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></header>
+<main id="main"><div class="vazio">Carregando…</div></main>
+<button class="fab" id="fab" hidden></button>
+<nav>
+  <button data-a="eventos" onclick="ir(this)" aria-label="Eventos" title="Eventos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
+  <button data-a="musicas" onclick="ir(this)" aria-label="Músicas" title="Músicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+  <button data-a="equipe" onclick="ir(this)" aria-label="Equipe" title="Equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+  <button data-a="minhas" onclick="ir(this)" aria-label="Minhas escalas" title="Minhas escalas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></button>
+</nav>
+<dialog id="dlg"></dialog>
+<input type="file" id="arq" accept=".mufl" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="config.js"></script>
+<script>
+const FUNCOES=['Pregação','Dirigente','Vocal','Violão','Guitarra','Baixo','Bateria','Teclado','Fotos','Projeção','Luz','Som'];
+const ST={confirmado:'Confirmado',recusado:'Não pode',pendente:'Aguardando'};
+let D={membros:[],musicas:[],eventos:[],eu:'',admin:false},aba='eventos',busca='',TK='',OFF=false;
+try{TK=localStorage.getItem('tk')||''}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pj=(s,f)=>{try{return JSON.parse(s)||f}catch(e){return f}};
+const mem=id=>D.membros.find(m=>m.id===id);
+const mus=id=>D.musicas.find(m=>m.id===id);
+const nomeM=id=>mem(id)?mem(id).nome:'(removido)';
+const fns=m=>String(m.funcoes||'').split(',').map(s=>s.trim()).filter(Boolean);
+const lk=u=>{u=String(u||'').trim();return !u?'':/^https?:\/\//i.test(u)?u:'https://'+u};
+const hoje=()=>new Date().toLocaleDateString('sv-SE');
+const dt=d=>new Date(d+'T12:00:00');
+const sb=window.supabase&&window.SUPABASE_URL?supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY):null;
+const IC={"up":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12\"/>","calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>", "calcheck": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "minus": "<path d=\"M5 12h14\"/>", "pencil": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/>", "trash": "<path d=\"M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M10 11v6M14 11v6\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "text": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 2v6h6M8 13h8M8 17h8M8 9h2\"/>", "play": "<path d=\"M6 3l14 9-14 9Z\"/>", "chords": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 2v6h6\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/><path d=\"M12 17v-5l3 1\"/>", "monitor": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>", "clip": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 0 0 3.4 0\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9\"/>", "chat": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>"};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const cache=()=>{try{return JSON.parse(localStorage.getItem('cache'))}catch(e){return null}};
+const REDE=/fetch|network|load failed/i,EXP=/jwt|expired|not authenticated|sess/i;
+const ok=r=>{if(r.error){const m=r.error.message||'erro';throw new Error(REDE.test(m)?'Sem conexão com o servidor.':EXP.test(m)?'Sessão expirada. Entre novamente.':m)}return r.data};
+const T={Membros:'membros',Musicas:'musicas',Eventos:'eventos'};
+const paraDB=(aba,o)=>{const x={...o};if(!x.id)x.id=crypto.randomUUID();
+  if(aba==='Eventos'){x.escala=pj(x.escala,[]);x.repertorio=pj(x.repertorio,[]);x.presenca=x.presenca?pj(x.presenca,null):null}
+  if(aba==='Membros'){x.email=String(x.email||'').trim().toLowerCase()||null}
+  return x};
+const paraUI=r=>{const x={};for(const k in r)x[k]=r[k]==null?'':r[k];
+  if('escala' in r){x.escala=JSON.stringify(r.escala||[]);x.repertorio=JSON.stringify(r.repertorio||[]);x.presenca=r.presenca?JSON.stringify(r.presenca):'';x.hora=String(r.hora||'').slice(0,5)}
+  return x};
+async function carregar(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw new Error('Sessão expirada. Entre novamente.');
+  const [m,mu,ev]=await Promise.all([sb.rpc('membros_visiveis'),sb.from('musicas').select('*'),sb.from('eventos').select('*')]);
+  const membros=ok(m).map(paraUI),eu=membros.find(x=>x.sou_eu);
+  return {membros,musicas:ok(mu).map(paraUI),eventos:ok(ev).map(paraUI),eu:eu?eu.id:'',admin:!!(eu&&eu.papel==='lider'),email:session.user.email,url:location.origin+location.pathname};
+}
+const RPC={
+  async pedirCodigo(email){email=email.trim().toLowerCase();
+    if(!ok(await sb.rpc('email_cadastrado',{p_email:email})))throw new Error('Este e-mail não está cadastrado na equipe. Peça ao líder para cadastrar.');
+    ok(await sb.auth.signInWithOtp({email}))},
+  async entrar(email,cod){ok(await sb.auth.verifyOtp({email:email.trim().toLowerCase(),token:String(cod).trim(),type:'email'}));return 'ok'},
+  dados:carregar,
+  async salvar(aba,obj){ok(await sb.from(T[aba]).upsert(paraDB(aba,obj)));return carregar()},
+  async excluir(aba,id){ok(await sb.from(T[aba]).delete().eq('id',id));return carregar()},
+  async responder(id,i,st){ok(await sb.rpc('responder',{p_evento:id,p_idx:i,p_status:st}));return carregar()},
+  async marcarPresenca(id,d){ok(await sb.from('eventos').update({presenca:d}).eq('id',id));return carregar()},
+  async avisar(){throw new Error('O aviso por e-mail ainda não está ligado nesta versão. Use o botão de WhatsApp de cada pessoa.')},
+  async modeloHolyrics(){const r=ok(await sb.from('holyrics_modelo').select('b64').eq('id',1).maybeSingle());return r?r.b64:''},
+  async importarMusicas(lista,b64){
+    const atual=ok(await sb.from('musicas').select('*')),n=t=>String(t||'').trim().toLowerCase(),rows=[];
+    lista.forEach(m=>{let x=atual.find(y=>(y.hid&&y.hid===String(m.hid))||n(y.titulo)===n(m.titulo));
+      if(!x){x={tom:'',link:'',video:'',cifra:'',id:crypto.randomUUID()};atual.push(x)}
+      x.titulo=m.titulo;x.artista=m.artista||x.artista||'';x.letra=m.letra;x.hid=String(m.hid||x.hid||'');if(!rows.includes(x))rows.push(x)});
+    ok(await sb.from('musicas').upsert(rows));
+    if(b64)ok(await sb.from('holyrics_modelo').upsert({id:1,b64}));
+    return carregar()}
+};
+const rpc=async(fn,...a)=>{try{
+    const d=await RPC[fn](...a);OFF=false;
+    if(fn==='dados')try{localStorage.setItem('cache',JSON.stringify(d))}catch(e){}
+    return d;
+  }catch(e){
+    if(/Sessão expirada/.test(e.message))sair(true);
+    else if(fn==='dados'&&/Sem conexão/.test(e.message)&&cache()){OFF=true;return cache()}
+    else alert('Não foi possível concluir: '+e.message);
+    throw e}};
+const pub=async(fn,...a)=>{try{return await RPC[fn](...a)}catch(e){alert(e.message);throw e}};
+const vazio=(t,d)=>`<div class="vazio"><strong>${t}</strong><p>${d}</p></div>`;
+const ordem=()=>[...D.eventos].sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+
+function ir(b){aba=b.dataset.a;render()}
+function render(){document.querySelector('nav').style.display='flex';document.body.classList.toggle('adm',!!D.admin);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===aba));
+  $('#main').innerHTML=(OFF?'<p class="mut">Sem internet: mostrando os últimos dados salvos. Para editar ou confirmar, conecte-se.</p>':'')+{eventos:vEventos,musicas:vMusicas,equipe:vEquipe,minhas:vMinhas}[aba]();
+  const acao={eventos:['Novo evento',()=>fEvento()],musicas:['Nova música',()=>fMusica()],equipe:['Novo membro',()=>fMembro()]}[aba],f=$('#fab');
+  f.hidden=!acao;
+  if(acao){f.innerHTML=ic('plus');f.title=acao[0];f.setAttribute('aria-label',acao[0]);f.onclick=acao[1]}
+}
+
+/* ---------- Eventos ---------- */
+function vEventos(){
+  const h=hoje(),l=ordem(),prox=l.filter(e=>e.data>=h),pas=l.filter(e=>e.data<h).reverse();
+  if(!l.length)return vazio('Nenhum evento ainda','Toque em “Novo evento” para montar a primeira escala.');
+  return prox.map(cardEv).join('')+(pas.length?`<details class="pas"><summary>Eventos passados (${pas.length})</summary>${pas.map(cardEv).join('')}</details>`:'');
+}
+function cardEv(e){
+  const d=dt(e.data),es=pj(e.escala,[]),rp=pj(e.repertorio,[]),pend=es.filter(x=>x.status==='pendente').length;
+  const mes=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),sem=d.toLocaleDateString('pt-BR',{weekday:'long'});
+  return `<details class="card ev"><summary><div class="dia"><b>${d.getDate()}</b><span>${mes}</span></div><div class="inf"><strong>${esc(e.nome)}</strong><small>${sem}, ${esc(e.hora)}</small><small>${es.length} na escala${pend?', '+pend+' aguardando confirmação':''}; ${rp.length} músicas</small></div></summary>
+  <div class="corpo"><h3>Escala</h3>${es.map(x=>`<div class="fn"><span>${esc(x.funcao)}</span><span>${esc(nomeM(x.membroId))}<span class="st ${esc(x.status)}">${ST[x.status]||''}</span></span></div>`).join('')||'<p class="mut">Sem escala definida.</p>'}
+  ${presTxt(e,es)}<h3>Repertório</h3>${rp.length?'<ol>'+rp.map(id=>{const s=mus(id);return s?`<li>${esc(s.titulo)}${s.artista?', '+esc(s.artista):''}${s.tom?' (tom '+esc(s.tom)+')':''} ${linksM(s)}</li>`:'<li class="mut">(música removida)</li>'}).join('')+'</ol>':'<p class="mut">Sem músicas.</p>'}
+  <div class="acoes"><button class="btn" onclick="projEv('${esc(e.id)}')" aria-label="Projetar na tela" title="Projetar na tela">${ic('monitor')}</button><button class="btn" onclick="presenca('${esc(e.id)}')" aria-label="Presença" title="Presença">${ic('clip')}</button><button class="btn" onclick="avisar('${esc(e.id)}')" aria-label="Avisar equipe" title="Avisar equipe">${ic('bell')}</button><button class="btn" onclick="fEvento('${esc(e.id)}')" aria-label="Editar" title="Editar">${ic('pencil')}</button><button class="btn d" onclick="del('Eventos','${esc(e.id)}','este evento')" aria-label="Excluir" title="Excluir">${ic('trash')}</button></div></div></details>`;
+}
+function fEvento(id){
+  const e=D.eventos.find(x=>x.id===id)||{nome:'',data:hoje(),hora:'19:30'};
+  const es=pj(e.escala,[]),rp=pj(e.repertorio,[]);
+  modal(id?'Editar evento':'Novo evento',`<label>Nome do evento</label><input name="nome" required value="${esc(e.nome)}">
+  <div class="duo"><div><label>Data</label><input type="date" name="data" required value="${esc(e.data)}"></div><div><label>Hora</label><input type="time" name="hora" required value="${esc(e.hora)}"></div></div>
+  <label>Escala</label><div id="esc"></div><button type="button" class="btn" id="addf">Adicionar função</button>
+  <label>Repertório</label><div id="rep"></div><div class="duo m"><select id="selm"></select><button type="button" class="btn" id="addm">Adicionar música</button></div>`,
+  async()=>{const f=$('#frm');D=await rpc('salvar','Eventos',{id:e.id||'',nome:f.nome.value.trim(),data:f.data.value,hora:f.hora.value,escala:JSON.stringify(es.filter(x=>x.membroId)),repertorio:JSON.stringify(rp),presenca:e.presenca||''})});
+  const pEsc=()=>{$('#esc').innerHTML=es.map((x,i)=>{
+    const algum=D.membros.some(m=>fns(m).includes(x.funcao)),lista=algum?D.membros.filter(m=>m.id===x.membroId||fns(m).includes(x.funcao)):D.membros;
+    return `<div class="lin"><select data-i="${i}" data-k="funcao" aria-label="Função">${FUNCOES.map(f=>`<option${f===x.funcao?' selected':''}>${f}</option>`).join('')}</select><select data-i="${i}" data-k="membroId" aria-label="Quem serve"><option value="">Escolha quem</option>${lista.map(m=>`<option value="${esc(m.id)}"${m.id===x.membroId?' selected':''}>${esc(m.nome)}</option>`).join('')}</select><button type="button" class="x" data-del="${i}" aria-label="Remover função">✕</button></div>`}).join('')||'<p class="mut">Nenhuma função ainda.</p>'};
+  const pRep=()=>{
+    $('#rep').innerHTML=rp.map((sid,i)=>{const s=mus(sid)||{titulo:'(música removida)'};return `<div class="lin r"><span>${esc(s.titulo)}${s.tom?' ('+esc(s.tom)+')':''}</span><button type="button" class="x" data-up="${i}" aria-label="Subir">↑</button><button type="button" class="x" data-dn="${i}" aria-label="Descer">↓</button><button type="button" class="x" data-rm="${i}" aria-label="Remover música">✕</button></div>`}).join('')||'<p class="mut">Nenhuma música ainda.</p>';
+    $('#selm').innerHTML='<option value="">Escolha uma música</option>'+D.musicas.filter(s=>!rp.includes(s.id)).map(s=>`<option value="${esc(s.id)}">${esc(s.titulo)}</option>`).join('')};
+  $('#esc').onchange=ev=>{const t=ev.target,i=+t.dataset.i,k=t.dataset.k;if(isNaN(i))return;
+    if(k==='funcao'){es[i].funcao=t.value;es[i].membroId='';es[i].status='pendente';pEsc()}
+    else if(es[i].membroId!==t.value){es[i].membroId=t.value;es[i].status='pendente'}};
+  $('#esc').onclick=ev=>{const i=ev.target.dataset.del;if(i!==undefined){es.splice(+i,1);pEsc()}};
+  $('#addf').onclick=()=>{es.push({funcao:FUNCOES.find(f=>!es.some(x=>x.funcao===f))||FUNCOES[0],membroId:'',status:'pendente'});pEsc()};
+  $('#rep').onclick=ev=>{const d=ev.target.dataset,t=(a,b)=>{[rp[a],rp[b]]=[rp[b],rp[a]]};
+    if(d.up!==undefined&&+d.up>0)t(+d.up,+d.up-1);else if(d.dn!==undefined&&+d.dn<rp.length-1)t(+d.dn,+d.dn+1);else if(d.rm!==undefined)rp.splice(+d.rm,1);else return;pRep()};
+  $('#addm').onclick=()=>{const v=$('#selm').value;if(v){rp.push(v);pRep()}};
+  pEsc();pRep();
+}
+
+/* ---------- Músicas ---------- */
+function vMusicas(){return `<div class="acoes" style="margin:0 0 12px"><button class="btn" onclick="importar()">${ic('up')} Importar do Holyrics</button><button class="btn" onclick="exportar()">${ic('download')} Exportar .mufl</button></div><input type="search" placeholder="Buscar por título ou cantor" value="${esc(busca)}" oninput="busca=this.value;$('#lm').innerHTML=listaMus()" aria-label="Buscar música" style="margin-bottom:12px"><div id="lm">${listaMus()}</div>`}
+function listaMus(){
+  if(!D.musicas.length)return vazio('Nenhuma música ainda','Toque em “Nova música” para montar seu repertório.');
+  const q=busca.toLowerCase(),l=D.musicas.filter(s=>(s.titulo+' '+s.artista).toLowerCase().includes(q)).sort((a,b)=>a.titulo.localeCompare(b.titulo));
+  return l.map(s=>`<div class="card pad"><strong>${esc(s.titulo)}</strong><div class="mut">${esc(s.artista)}${s.tom?(s.artista?', ':'')+'tom '+esc(s.tom):''}</div>
+  <div class="acoes">${linksM(s)}<button class="btn" onclick="fMusica('${esc(s.id)}')" aria-label="Editar" title="Editar">${ic('pencil')}</button><button class="btn d" onclick="del('Musicas','${esc(s.id)}','esta música')" aria-label="Excluir" title="Excluir">${ic('trash')}</button></div></div>`).join('')||vazio('Nada encontrado','Tente outro título ou cantor.');
+}
+function fMusica(id){
+  const s=mus(id)||{titulo:'',artista:'',tom:'',link:'',video:'',cifra:''};
+  modal(id?'Editar música':'Nova música',`<label>Título</label><input name="titulo" required value="${esc(s.titulo)}"><label>Cantor ou ministério</label><input name="artista" value="${esc(s.artista)}"><label>Tom</label><input name="tom" placeholder="Ex.: G" value="${esc(s.tom)}"><label>Link da letra</label><input name="link" placeholder="https://" value="${esc(s.link)}"><label>Link do vídeo ou da música (YouTube, Spotify)</label><input name="video" placeholder="https://" value="${esc(s.video)}"><label>Cifra e letra (acordes numa linha, letra na linha de baixo)</label><textarea name="cifra" rows="10" style="width:100%;font:14px ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px">${esc(s.cifra)}</textarea><label>Letra (sem acordes; usada na projeção e no arquivo do Holyrics)</label><textarea name="letra" rows="8" style="width:100%;font:15px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px">${esc(s.letra)}</textarea>`,
+  async()=>{const f=$('#frm');D=await rpc('salvar','Musicas',{id:s.id||'',titulo:f.titulo.value.trim(),artista:f.artista.value.trim(),tom:f.tom.value.trim(),link:f.link.value.trim(),video:f.video.value.trim(),cifra:f.cifra.value,letra:f.letra.value,hid:s.hid||''})});
+}
+
+/* ---------- Equipe ---------- */
+function vEquipe(){
+  if(!D.membros.length)return vazio('Nenhum membro ainda','Toque em “Novo membro” e escolha as funções de cada pessoa.');
+  return [...D.membros].sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<div class="card pad"><strong>${esc(m.nome)}</strong><div class="chips">${fns(m).map(f=>`<span class="chip">${esc(f)}</span>`).join('')||'<span class="mut">Sem funções</span>'}</div>
+  <div class="acoes"><button class="btn" onclick="fMembro('${esc(m.id)}')" aria-label="Editar" title="Editar">${ic('pencil')}</button><button class="btn d" onclick="del('Membros','${esc(m.id)}','este membro')" aria-label="Excluir" title="Excluir">${ic('trash')}</button></div></div>`).join('');
+}
+function fMembro(id){
+  const m=mem(id)||{nome:'',funcoes:'',email:'',whatsapp:'',papel:''},sel=fns(m);
+  modal(id?'Editar membro':'Novo membro',`<label>Nome</label><input name="nome" required value="${esc(m.nome)}"><label>E-mail (usado para entrar)</label><input type="email" name="email" value="${esc(m.email)}"><label>WhatsApp com DDD</label><input type="tel" name="whatsapp" placeholder="13999999999" value="${esc(m.whatsapp)}"><label>Funções</label><div class="chips">${FUNCOES.map(f=>`<label class="op"><input type="checkbox" value="${f}"${sel.includes(f)?' checked':''}>${f}</label>`).join('')}</div><label class="op" style="margin-top:14px !important"><input type="checkbox" name="lider"${m.papel==='lider'?' checked':''}>É líder (pode editar tudo)</label>`,
+  async()=>{const f=$('#frm');D=await rpc('salvar','Membros',{id:m.id||'',nome:f.nome.value.trim(),email:f.email.value.trim(),whatsapp:f.whatsapp.value.trim(),papel:f.lider.checked?'lider':'membro',funcoes:[...f.querySelectorAll('.chips input:checked')].map(x=>x.value).join(', ')})});
+}
+
+/* ---------- Minhas escalas ---------- */
+function vMinhas(){
+  if(!D.eu)return vazio('Você não está na equipe','Peça ao líder para cadastrar seu e-mail em Equipe.');
+  const l=ordem().filter(e=>e.data>=hoje()&&pj(e.escala,[]).some(x=>x.membroId===D.eu));
+  if(!l.length)return vazio('Nenhuma escala por enquanto','Quando você for escalado, o evento aparece aqui.');
+  return l.map(e=>{const d=dt(e.data);return `<div class="card pad"><strong>${esc(e.nome)}</strong><div class="mut">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}, ${esc(e.hora)}</div>
+  ${pj(e.escala,[]).map((x,i)=>x.membroId!==D.eu?'':`<div class="fn"><span>${esc(x.funcao)}<span class="st ${esc(x.status)}">${ST[x.status]||''}</span></span><span><button class="btn ok${x.status==='confirmado'?' sel':''}" aria-pressed="${x.status==='confirmado'}" onclick="resp('${esc(e.id)}',${i},'confirmado')" aria-label="Confirmar presença" title="Confirmar presença">${ic('check')}</button> <button class="btn d${x.status==='recusado'?' sel':''}" aria-pressed="${x.status==='recusado'}" onclick="resp('${esc(e.id)}',${i},'recusado')" aria-label="Não posso" title="Não posso">${ic('x')}</button></span></div>`).join('')}</div>`}).join('');
+}
+async function resp(id,i,st){D=await rpc('responder',id,i,st);render()}
+
+/* ---------- Links, cifra e avisos ---------- */
+const linksM=s=>`<span class="acoes" style="margin-top:6px">${s.link?`<a class="btn" href="${esc(lk(s.link))}" target="_blank" rel="noopener" aria-label="Ver letra" title="Ver letra">${ic('text')}</a>`:''}${s.video?`<a class="btn" href="${esc(lk(s.video))}" target="_blank" rel="noopener" aria-label="Ouvir" title="Ouvir">${ic('play')}</a>`:''}${s.cifra?`<button class="btn" onclick="cifra('${esc(s.id)}')" aria-label="Ver cifra" title="Ver cifra">${ic('chords')}</button>`:''}${s.cifra||s.letra?`<button class="btn" onclick="projetar(['${esc(s.id)}'])" aria-label="Projetar na tela" title="Projetar na tela">${ic('monitor')}</button>`:''}</span>`;
+const NT=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],BM={Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
+const tr=(t,n)=>t.replace(/[A-G][#b]?/g,r=>NT[(NT.indexOf(BM[r]||r)+n+120)%12]);
+const ehAc=l=>{const t=l.trim().split(/\s+/);return !!t[0]&&t.every(k=>/^[A-G][#b]?(m|M|maj|min|dim|aug|sus|add)?\d*(\([^)]*\))?(\/[A-G][#b]?)?$/.test(k))};
+function cifra(id){
+  const s=mus(id);let n=0;
+  const pinta=()=>{$('#ck').textContent=s.cifra.split('\n').map(l=>ehAc(l)?l.replace(/\S+/g,k=>tr(k,n)):l).join('\n');$('#tm').textContent=s.tom?tr(s.tom,n):(n?(n>0?'+':'')+n:'original')};
+  modal(esc(s.titulo),`<div class="acoes" style="margin:12px 0;align-items:center"><button type="button" class="btn" id="m1" aria-label="Meio tom abaixo" title="Meio tom abaixo">${ic('minus')}</button><button type="button" class="btn" id="p1" aria-label="Meio tom acima" title="Meio tom acima">${ic('plus')}</button><span>Tom: <b id="tm"></b></span></div><pre class="cifra" id="ck"></pre>`,async()=>{},'Fechar');
+  $('#m1').onclick=()=>{n--;pinta()};$('#p1').onclick=()=>{n++;pinta()};pinta();
+}
+function avisar(id){
+  const e=D.eventos.find(x=>x.id===id),es=pj(e.escala,[]),dia=dt(e.data).toLocaleDateString('pt-BR');
+  const lin=es.map(x=>{const m=mem(x.membroId);if(!m)return '';
+    const tel=String(m.whatsapp||'').replace(/\D/g,''),num=tel.length<=11?'55'+tel:tel;
+    const txt=`Olá, ${m.nome}! Você está escalado(a) como ${x.funcao} em "${e.nome}", dia ${dia} às ${e.hora}. Confirme sua presença: ${D.url}`;
+    return `<div class="fn"><span>${esc(m.nome)} (${esc(x.funcao)})</span>${tel?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}" aria-label="Avisar por WhatsApp" title="Avisar por WhatsApp">${ic('chat')}</a>`:'<span class="mut">sem WhatsApp</span>'}</div>`}).join('');
+  modal('Avisar equipe',`<p class="mut">O e-mail vai para todos os escalados que têm e-mail cadastrado. O WhatsApp abre a conversa com a mensagem pronta; você só toca em enviar.</p><div style="margin:10px 0"><button type="button" class="btn p" id="env">Enviar e-mail para todos</button></div>${lin||'<p class="mut">Ninguém escalado.</p>'}`,async()=>{},'Fechar');
+  $('#env').onclick=async ev=>{const b=ev.target;b.disabled=true;try{const r=await rpc('avisar',id);alert(r.enviados+' e-mail(s) enviado(s).'+(r.semEmail.length?' Sem e-mail cadastrado: '+r.semEmail.join(', ')+'.':''))}catch(x){}b.disabled=false};
+}
+
+const projEv=id=>projetar(pj(D.eventos.find(x=>x.id===id).repertorio,[]));
+const presTxt=(e,es)=>{const p=pj(e.presenca,null);return p?`<h3>Presença</h3><p>${(p.p||[]).length} de ${new Set(es.map(x=>x.membroId)).size} da escala${p.t?'; '+esc(p.t)+' pessoas no culto':''}.</p>`:''};
+function presenca(id){
+  const e=D.eventos.find(x=>x.id===id),es=pj(e.escala,[]),pr=pj(e.presenca,{p:[],t:''});
+  const ids=[...new Set(es.map(x=>x.membroId).filter(Boolean))];
+  modal('Presença',`<p class="mut">Marque quem esteve presente.</p><div class="chips">${ids.map(i=>`<label class="op"><input type="checkbox" value="${esc(i)}"${(pr.p||[]).includes(i)?' checked':''}>${esc(nomeM(i))}</label>`).join('')||'<span class="mut">Ninguém escalado.</span>'}</div><label>Total de pessoas no culto (opcional)</label><input type="number" min="0" name="total" value="${esc(pr.t)}">`,
+  async()=>{const f=$('#frm');D=await rpc('marcarPresenca',e.id,{p:[...f.querySelectorAll('.chips input:checked')].map(x=>x.value),t:f.total.value})});
+}
+function slides(ids){
+  const out=[];
+  ids.forEach(id=>{const s=mus(id);if(!s)return;
+    out.push({t:s.titulo,x:s.artista||''});
+    (s.letra||(s.cifra||'').split('\n').filter(l=>!ehAc(l)).join('\n')).split(/\n\s*\n/).forEach(b=>{
+      const ls=b.split('\n').map(l=>l.trimEnd()).filter(l=>l.trim());
+      for(let k=0;k<ls.length;k+=6)out.push({l:ls.slice(k,k+6).join('\n')});
+    });
+  });
+  return out;
+}
+function projetar(ids){
+  const sl=slides(ids);if(!sl.length)return alert('Nenhuma música para projetar.');
+  let i=0,fs=5;
+  const o=document.createElement('div');o.id='proj';
+  o.innerHTML='<div id="pt"></div><div id="pc"><button class="btn" id="pa">A−</button><button class="btn" id="pb">A+</button><button class="btn" id="px">Fechar</button></div><div id="pn"></div>';
+  document.body.appendChild(o);
+  const show=()=>{const s=sl[i];$('#pt').innerHTML=s.l!==undefined?`<div style="font-size:${fs}vmin">${esc(s.l)}</div>`:`<h1>${esc(s.t)}</h1><p>${esc(s.x)}</p>`;$('#pn').textContent=(i+1)+'/'+sl.length};
+  const ir=d=>{i=Math.max(0,Math.min(sl.length-1,i+d));show()};
+  const tecla=ev=>{if(ev.key==='Escape')fecha();else if(['ArrowRight',' ','PageDown'].includes(ev.key))ir(1);else if(['ArrowLeft','PageUp'].includes(ev.key))ir(-1)};
+  const fecha=()=>{document.removeEventListener('keydown',tecla);if(document.fullscreenElement)document.exitFullscreen();o.remove()};
+  o.onclick=ev=>ir(ev.clientX<innerWidth/3?-1:1);
+  $('#pc').onclick=ev=>ev.stopPropagation();
+  $('#pa').onclick=()=>{fs=Math.max(2,fs-.5);show()};$('#pb').onclick=()=>{fs=Math.min(10,fs+.5);show()};$('#px').onclick=fecha;
+  document.addEventListener('keydown',tecla);
+  try{o.requestFullscreen().catch(()=>{})}catch(e){}
+  show();
+}
+
+/* ---------- Holyrics (.mufl) ---------- */
+const PR={B:1,C:2,D:8,F:4,I:4,J:8,S:2,Z:1};
+const mdec=b=>new TextDecoder().decode(b);
+const menc=t=>{const o=[];for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(c&&c<0x80)o.push(c);else if(c<0x800)o.push(0xc0|c>>6,0x80|c&63);else o.push(0xe0|c>>12,0x80|c>>6&63,0x80|c&63)}return Uint8Array.from(o)};
+const chain=c=>{const l=[];for(;c;c=c.sup)l.unshift(c);return l};
+function mRead(buf){
+  let p=4;const h=[],dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+  if(buf[0]!==0xac||buf[1]!==0xed)throw new Error('não é um arquivo .mufl');
+  const u=n=>{const v=buf.subarray(p,p+n);p+=n;return v},b=()=>buf[p++],i2=()=>{const v=dv.getUint16(p);p+=2;return v},i4=()=>{const v=dv.getInt32(p);p+=4;return v},txt=n=>mdec(u(n));
+  const annot=()=>{const o=[];for(;;){const t=b();if(t===0x78)return o;if(t===0x77)o.push(['b',u(b()).slice()]);else if(t===0x7a)o.push(['B',u(i4()).slice()]);else{p--;o.push(['o',content()])}}};
+  const cd=()=>{const t=b();if(t===0x70)return null;if(t===0x71)return h[i4()-0x7E0000];const c={k:'cd'};h.push(c);c.name=txt(i2());c.suid=u(8).slice();c.flags=b();c.fields=[];for(let n=i2();n>0;n--){const tc=String.fromCharCode(b()),nm=txt(i2());c.fields.push([tc,nm,'L['.includes(tc)?content():null])}c.ann=annot();c.sup=cd();return c};
+  const content=()=>{const t=b();
+    if(t===0x70)return null;if(t===0x71)return h[i4()-0x7E0000];if(t===0x72){p--;return cd()}
+    if(t===0x73){const o={k:'obj'};o.cd=cd();h.push(o);o.data=chain(o.cd).map(c=>[c.fields.map(f=>PR[f[0]]?u(PR[f[0]]).slice():content()),c.flags&1?annot():null]);return o}
+    if(t===0x74||t===0x7c){const n=t===0x74?i2():Number(dv.getBigInt64((p+=8)-8));const s={k:'str',raw:u(n).slice(),long:t===0x7c};h.push(s);return s}
+    if(t===0x75){const a={k:'arr'};a.cd=cd();h.push(a);const n=i4(),k=a.cd.name[1];a.items=[];for(let i=0;i<n;i++)a.items.push(PR[k]?u(PR[k]).slice():content());return a}
+    if(t===0x7e){const e={k:'enum'};e.cd=cd();h.push(e);e.name=content();return e}
+    throw new Error('formato não reconhecido');};
+  const r=content();if(p!==buf.length)throw new Error('arquivo com conteúdo inesperado');return r}
+function mWrite(root){
+  const o=[],H=new Map(),enc=s=>new TextEncoder().encode(s);
+  const w=(...a)=>{for(const x of a)o.push(x instanceof Uint8Array?x:Uint8Array.from(x))};
+  const n2=n=>[n>>8&255,n&255],n4=n=>[n>>>24&255,n>>16&255,n>>8&255,n&255];
+  const nw=x=>H.set(x,H.size),ref=x=>w([0x71],n4(0x7E0000+H.get(x)));
+  const annot=a=>{for(const [k,v] of a){if(k==='b')w([0x77,v.length],v);else if(k==='B')w([0x7a],n4(v.length),v);else content(v)}w([0x78])};
+  const cd=c=>{if(!c)return w([0x70]);if(H.has(c))return ref(c);nw(c);const nm=enc(c.name);w([0x72],n2(nm.length),nm,c.suid,[c.flags],n2(c.fields.length));for(const [tc,f,sig] of c.fields){const fb=enc(f);w([tc.charCodeAt(0)],n2(fb.length),fb);if('L['.includes(tc))content(sig)}annot(c.ann);cd(c.sup)};
+  const content=x=>{if(x==null)return w([0x70]);if(x.k==='cd')return cd(x);if(H.has(x))return ref(x);
+    if(x.k==='str'){nw(x);w(x.long?[0x7c,0,0,0,0,...n4(x.raw.length)]:[0x74,...n2(x.raw.length)],x.raw)}
+    else if(x.k==='obj'){w([0x73]);cd(x.cd);nw(x);chain(x.cd).forEach((c,i)=>{c.fields.forEach((f,j)=>{const v=x.data[i][0][j];if(PR[f[0]])w(v);else content(v)});if(c.flags&1)annot(x.data[i][1])})}
+    else if(x.k==='arr'){w([0x75]);cd(x.cd);nw(x);w(n4(x.items.length));x.items.forEach(v=>v instanceof Uint8Array?w(v):content(v))}
+    else if(x.k==='enum'){w([0x7e]);cd(x.cd);nw(x);content(x.name)}};
+  w([0xac,0xed,0,5]);content(root);
+  const r=new Uint8Array(o.reduce((s,a)=>s+a.length,0));let q=0;for(const a of o){r.set(a,q);q+=a.length}return r}
+const fi=(m,n)=>m.cd.fields.findIndex(f=>f[1]===n);
+const getS=(m,n)=>{const v=m.data[0][0][fi(m,n)];return v?mdec(v.raw):''};
+const setS=(m,n,t)=>{m.data[0][0][fi(m,n)]={k:'str',raw:menc(t),long:false}};
+const getJ=(m,n)=>{const v=m.data[0][0][fi(m,n)];return Number(new DataView(v.buffer,v.byteOffset,8).getBigInt64(0))};
+const setJ=(m,n,x)=>{const b=new Uint8Array(8);new DataView(b.buffer).setBigInt64(0,BigInt(x));m.data[0][0][fi(m,n)]=b};
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\n+/g,' ').replace(/[?!.,]/g,'').replace(/[^a-z0-9 +&:;'"-]/g,'');
+const cl=x=>x==null||x instanceof Uint8Array?x:x.k==='str'?{...x,raw:x.raw.slice()}:x.k==='obj'?{k:'obj',cd:x.cd,data:x.data.map(([v,a])=>[v.map(cl),a&&a.map(([k,y])=>[k,k==='o'?cl(y):y])])}:x.k==='arr'?{k:'arr',cd:x.cd,items:x.items.map(cl)}:x;
+const mMusicas=root=>root.data[0][1].filter(a=>a[0]==='o').map(a=>a[1]);
+// Aplica as letras do app sobre o arquivo original: atualiza o que mudou e acrescenta músicas novas.
+function atualizarMufl(root,musicas,agora){
+  const ann=root.data[0][1],lista=mMusicas(root),tpl=lista[0];let mudou=0,novos=0;
+  musicas.filter(s=>s.letra).forEach(s=>{
+    let m=lista.find(x=>String(getJ(x,'id'))===String(s.hid))||lista.find(x=>norm(getS(x,'title'))===norm(s.titulo));
+    const novo=!m;
+    if(novo){m=cl(tpl);setJ(m,'id',agora+novos++);setJ(m,'set',agora);setS(m,'formatting','');ann.push(['o',m]);lista.push(m)}
+    else if(getS(m,'lyrics')===s.letra&&getS(m,'title')===s.titulo&&getS(m,'artist')===(s.artista||''))return;
+    else if(getS(m,'lyrics').split('\n').length!==s.letra.split('\n').length)setS(m,'formatting','');
+    setS(m,'title',s.titulo);setS(m,'titleToSearch',norm(s.titulo));setS(m,'artist',s.artista||'');setS(m,'artistToSearch',norm(s.artista||''));
+    setS(m,'lyrics',s.letra);setS(m,'lyricsToSearch',norm(s.letra));setJ(m,'modifiedTime',agora);mudou++;
+  });
+  const sz=new Uint8Array(4);new DataView(sz.buffer).setInt32(0,lista.length);root.data[0][0][0]=sz;
+  return mudou}
+
+function importar(){
+  const f=$('#arq');
+  f.onchange=async()=>{
+    const file=f.files[0];f.value='';if(!file)return;
+    let lista,b64;
+    try{
+      const buf=new Uint8Array(await file.arrayBuffer());
+      lista=mMusicas(mRead(buf)).map(m=>({hid:String(getJ(m,'id')),titulo:getS(m,'title'),artista:getS(m,'artist'),letra:getS(m,'lyrics')}));
+      if(!lista.length)throw new Error('nenhuma música encontrada');
+      let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));
+      b64=btoa(bin);
+    }catch(e){return alert('Não foi possível ler este arquivo: '+e.message)}
+    try{D=await rpc('importarMusicas',lista,b64);render();alert(lista.length+' músicas importadas.')}catch(e){}
+  };
+  f.click();
+}
+async function exportar(){
+  let b64;try{b64=await rpc('modeloHolyrics')}catch(e){return}
+  if(!b64)return alert('Importe primeiro um arquivo .mufl do Holyrics.');
+  const root=mRead(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));atualizarMufl(root,D.musicas,Date.now());
+  const f=new File([mWrite(root)],'Letras.mufl',{type:'application/octet-stream'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='Letras.mufl';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- Login ---------- */
+function login(){
+  document.querySelector('nav').style.display='none';$('#fab').hidden=true;document.body.classList.remove('adm');
+  $('#main').innerHTML=`<div class="card pad"><h2 style="margin-top:0">Entrar</h2><p class="mut">Use o e-mail cadastrado pelo líder da equipe. Enviaremos um código de 6 dígitos para ele.</p><label>E-mail</label><input id="em" type="email" autocomplete="email"><div id="cd"></div><div class="acoes"><button class="btn p" id="go">Receber código</button></div></div>`;
+  let passo=1;
+  $('#go').onclick=async ev=>{const b=ev.target,em=$('#em').value.trim();if(!em)return;b.disabled=true;
+    try{if(passo===1){await pub('pedirCodigo',em);passo=2;$('#cd').innerHTML='<label>Código recebido por e-mail</label><input id="co" inputmode="numeric" autocomplete="one-time-code" maxlength="6">';b.textContent='Entrar'}
+    else{TK=await pub('entrar',em,$('#co').value);try{localStorage.setItem('tk',TK)}catch(e){}iniciar();return}}catch(e){}
+    b.disabled=false};
+}
+function sair(auto){if(sb)sb.auth.signOut().catch(()=>{});TK='';try{localStorage.removeItem('tk')}catch(e){}login()}
+async function iniciar(){
+  if(!sb){$('#main').innerHTML='<p class="mut" style="padding:16px">Falta configurar o arquivo config.js com os dados do Supabase.</p>';return}
+  const {data}=await sb.auth.getSession();if(!data.session)return login();
+  TK='sb';rpc('dados').then(d=>{D=d;render()}).catch(()=>{})}
+
+/* ---------- Comum ---------- */
+async function del(a,id,o){if(!confirm('Excluir '+o+'?'))return;D=await rpc('excluir',a,id);render()}
+function modal(t,corpo,salvar,rot){
+  $('#dlg').innerHTML=`<form id="frm" method="dialog"><div class="dh"><strong>${t}</strong></div><div class="db">${corpo}</div><div class="df"><button type="button" class="btn" onclick="$('#dlg').close()">Cancelar</button><button class="btn p">${rot||'Salvar'}</button></div></form>`;
+  $('#frm').onsubmit=async ev=>{ev.preventDefault();const b=ev.submitter;b.disabled=true;try{await salvar();$('#dlg').close();render()}catch(e){b.disabled=false}};
+  $('#dlg').showModal();
+}
+iniciar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=$('#inst');b.hidden=false;b.onclick=()=>{b.hidden=true;e.prompt()}});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone){try{if(!localStorage.getItem('dica')){
+  const d=document.createElement('div');d.className='card pad';d.style.cssText='margin:12px;font-size:.9rem';
+  d.innerHTML='Para instalar no iPhone: toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. <button class="btn" style="padding:4px 10px">Entendi</button>';
+  d.querySelector('button').onclick=()=>{localStorage.setItem('dica','1');d.remove()};document.body.insertBefore(d,$('main'))}}catch(e){}}
+</script>
+</body>
+</html>
