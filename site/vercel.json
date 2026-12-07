@@ -1,0 +1,1 @@
+{"headers":[{"source":"/(index.html|config.js|sw.js|manifest.webmanifest)","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}

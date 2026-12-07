@@ -1,0 +1,13 @@
+SUPABASE
+1) Crie um projeto em supabase.com. Abra SQL Editor, cole banco/supabase.sql e clique em Run.
+2) Rode também (trocando nome e e-mail) a última linha do arquivo, em comentário, para criar o primeiro líder.
+3) Authentication > Emails: edite os modelos "Magic Link" e "Confirm signup" e coloque {{ .Token }} no texto
+   (ex.: Seu código de acesso: {{ .Token }}). Sem isso o e-mail leva só um link, não o código.
+4) Authentication > SMTP Settings: ligue um SMTP próprio (obrigatório; o e-mail padrão do Supabase não serve para uso real).
+5) Project Settings > API: copie a Project URL e a chave pública (anon/publishable) para site/config.js.
+
+VERCEL
+1) Suba esta pasta para um repositório no GitHub.
+2) Na Vercel: Add New > Project > escolha o repositório > Root Directory: site > Framework: Other (sem build) > Deploy.
+3) Abra o endereço .vercel.app, entre como líder e cadastre a equipe em Equipe.
+Para atualizar: envie os arquivos novos de site/ para o GitHub; a Vercel publica sozinha.
